@@ -123,6 +123,7 @@ int create_backend_event(const char*  binapi,
   sock = psync_api_connect(binapi, psync_setting_get_bool(0));
 
   if (unlikely_log(!sock)) {
+    free(localParams);
     if (err) {
       *err = psync_strdup("Could not connect to the server.");
     }
@@ -240,7 +241,7 @@ int backend_call(const char*  binapi,
   int totalParCnt = reqParCnt + optParCnt;
   int i;
 
-  binparam* localParams;
+  binparam* localParams = NULL;
   binresult*    res;
   const binresult* payload;
   psync_socket* sock;
@@ -598,7 +599,7 @@ char *get_sync_folder_by_syncid(uint64_t syncId) {
 }
 /*************************************************************/
 char* get_folder_name_from_path(char* path) {
-  char* folder;
+  char* folder = path;
 
   while (*path != 0) {
     if ((*path == '\\') || (*path == '/')) {
