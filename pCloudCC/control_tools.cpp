@@ -31,32 +31,38 @@ enum command_ids_ {
 
   
 int start_crypto(const char * pass) {
-  int ret;
-  char* errm;
-  if (SendCall(STARTCRYPTO, pass, &ret, &errm))
-    std::cout << "Start Crypto failed. return is " << ret<< " and message is "<<errm << std::endl;
+  int ret = -1;
+  char* errm = NULL;
+  int rc = SendCall(STARTCRYPTO, pass, &ret, &errm);
+  if (rc || ret)
+    std::cout << "Start Crypto failed. return is " << ret<< " and message is "<<(errm ? errm : "") << std::endl;
   else 
     std::cout << "Crypto started. "<< std::endl;
-  free(errm);  
+  free(errm);
+  return rc ? rc : ret;
 }
 int stop_crypto(){
-  int ret;
-  char* errm;
-  if (SendCall(STOPCRYPTO, "", &ret, &errm))
-    std::cout << "Stop Crypto failed. return is " << ret<< " and message is "<<errm << std::endl;
+  int ret = -1;
+  char* errm = NULL;
+  int rc = SendCall(STOPCRYPTO, "", &ret, &errm);
+  if (rc || ret)
+    std::cout << "Stop Crypto failed. return is " << ret<< " and message is "<<(errm ? errm : "") << std::endl;
   else 
     std::cout << "Crypto Stopped. "<< std::endl;
-  free(errm);  
+  free(errm);
+  return rc ? rc : ret;
 }
 int finalize(){
-   int ret;
-  char* errm;
-  if (SendCall(FINALIZE, "", &ret, &errm))
-    std::cout << "Finalize failed. return is " << ret<< " and message is "<<errm << std::endl;
+   int ret = -1;
+  char* errm = NULL;
+  int rc = SendCall(FINALIZE, "", &ret, &errm);
+  if (rc || ret)
+    std::cout << "Finalize failed. return is " << ret<< " and message is "<<(errm ? errm : "") << std::endl;
   else 
     std::cout << "Exiting ..."<< std::endl;
   
-  free(errm);  
+  free(errm);
+  return rc ? rc : ret;
 }
 void process_commands()
 {
