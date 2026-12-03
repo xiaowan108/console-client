@@ -123,7 +123,6 @@ int create_backend_event(const char*  binapi,
   sock = psync_api_connect(binapi, psync_setting_get_bool(0));
 
   if (unlikely_log(!sock)) {
-    free(localParams);
     if (err) {
       *err = psync_strdup("Could not connect to the server.");
     }
@@ -298,6 +297,7 @@ int backend_call(const char*  binapi,
   sock = psync_api_connect(binapi, psync_setting_get_bool(0));
 
   if (unlikely_log(!sock)) {
+    free(localParams);
     if (err) {
       *err = psync_strdup("Could not connect to the server.");
     }
