@@ -1,11 +1,11 @@
 CC=gcc
-AR=ar rcu
+AR=ar rc
 RANLIB=ranlib
 #USESSL=openssl
 USESSL=mbed
 
 #CFLAGS=-Wall -Wpointer-arith -O2 -g -mtune=core2
-CFLAGS=-Wall -Wpointer-arith -O2 -g -fno-stack-protector -fomit-frame-pointer -mtune=core2 -I../sqlite -DP_ELECTRON -fPIC
+CFLAGS=-Wall -Wpointer-arith -O2 -g -fstack-protector-strong -fomit-frame-pointer -mtune=core2 -I../sqlite -DP_ELECTRON -fPIC
 
 #CFLAGS=-Wall -Wpointer-arith -O2 -g -fsanitize=address -mtune=core2
 #CFLAGS=-Wall -Wpointer-arith -O2 -g -fsanitize=address -mtune=core2 -I../sqlite
