@@ -15,13 +15,13 @@ int init() {
 }
 
  int statrt_crypto (const char* pass) {
-  cc::pclsync_lib::statrt_crypto (pass, NULL);
+  return cc::pclsync_lib::statrt_crypto (pass, NULL);
 }
  int stop_crypto () {
-  cc::pclsync_lib::stop_crypto (NULL, NULL);
+  return cc::pclsync_lib::stop_crypto (NULL, NULL);
 }
  int finalize () { 
-  cc::pclsync_lib::finalize(NULL, NULL);
+  return cc::pclsync_lib::finalize(NULL, NULL);
 }
 void set_status_callback(status_callback_t c) {
   cc::pclsync_lib::get_lib().set_status_callback(c);
