@@ -221,13 +221,14 @@ static void status_change(pstatus_t* status) {
 }
 
 int clib::pclsync_lib::statrt_crypto (const char* pass, void * rep) {
-  std::cout << "calling startcrypto pass: "<<pass << std::endl;
+  std::cout << "calling startcrypto" << std::endl;
   get_lib().crypto_pass_ = pass;
   return lib_setup_cripto();
 }
 int clib::pclsync_lib::stop_crypto (const char* path, void * rep) {
   psync_crypto_stop();
   get_lib().crypto_on_ = false;
+  return 0;
 }
 int clib::pclsync_lib::finalize (const char* path, void * rep) {
   psync_destroy();
