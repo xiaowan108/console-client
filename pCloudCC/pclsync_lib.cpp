@@ -235,10 +235,9 @@ int clib::pclsync_lib::finalize (const char* path, void * rep) {
   exit(0);
 }
 int clib::pclsync_lib::list_sync_folders (const char* path, void * rep) {
-  psync_folder_list_t * folders = psync_get_sync_list();
-  rep =psync_malloc(sizeof(folders));
-  memcpy(rep, folders, sizeof(folders));
-  
+  // The overlay callback cannot return an allocated reply through a by-value pointer.
+  // Report unsupported rather than leaking memory or claiming success.
+  return -1;
 }
 static const std::string client_name = "pCloud CC v3.0.0";
 int clib::pclsync_lib::init()//std::string& username, std::string& password, std::string* crypto_pass, int setup_crypto, int usesrypto_userpass)
