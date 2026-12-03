@@ -14,6 +14,22 @@ Also requires
 On Ubuntu you can run the following command:  
 > sudo apt-get install cmake zlib1g-dev libboost-system-dev libboost-program-options-dev libpthread-stubs0-dev libfuse-dev libudev-dev
 
+## One-command Debian/Ubuntu package build
+
+Install build dependencies once:
+
+```sh
+sudo apt-get install git build-essential cmake zlib1g-dev libboost-system-dev libboost-program-options-dev libpthread-stubs0-dev libfuse-dev libudev-dev fuse dpkg-dev
+```
+
+From the repository root:
+
+```sh
+bash build.sh
+```
+
+The script builds committed HEAD in a temporary directory, packages the executable and shared library into `dist/`, and prints the exact installation command. Use `JOBS=2 bash build.sh` to limit parallelism. Uncommitted changes are intentionally excluded. No credentials are required. Packages use /usr; check for older manually installed copies under /usr/local before switching. Stop the old client safely before upgrading, after pending transfers finish.
+
 ## Build steps
 
 > sudo apt-get install cmake zlib1g-dev libboost-system-dev libboost-program-options-dev libpthread-stubs0-dev libfuse-dev libudev-dev fuse build-essential git
