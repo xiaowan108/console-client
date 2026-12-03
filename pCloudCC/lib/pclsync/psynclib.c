@@ -2606,7 +2606,8 @@ psync_folder_list_t* psync_get_syncs_bytype(const char* syncType) {
 }
 /***********************************************************************************************************************************************/
 psync_folderid_t create_bup_mach_folder(char** msgErr) {
-  binresult* rootFolIdObj;
+  const binresult* rootFolIdObj;
+  psync_folderid_t rootFolderId = 0;
   binresult* retData;
 
   psync_sql_res* sql;
@@ -2647,20 +2648,21 @@ psync_folderid_t create_bup_mach_folder(char** msgErr) {
 
     //Store the root folder id in the local DB
     sql = psync_sql_prep_statement("REPLACE INTO setting (id, value) VALUES ('BackupRootFoId', ?)");
-    psync_sql_bind_uint(sql, 1, rootFolIdObj->num);
+    rootFolderId = rootFolIdObj->num;
+    psync_sql_bind_uint(sql, 1, rootFolderId);
     psync_sql_run_free(sql);
 
     free(retData);
   }
 
-  return rootFolIdObj->num;
+  return rootFolderId;
 }
 /***********************************************************************************************************************************************/
 int psync_create_backup(char*  path, 
                         char** errMsg) {
   psync_folderid_t bFId;
   psync_syncid_t   syncFId;
-  binresult*       folId;
+  const binresult* folId;
   binresult*       retData;
   folderPath       folders;
 
@@ -2684,6 +2686,8 @@ int psync_create_backup(char*  path,
   if (bFId == 0) {
     retryRootCrt:
     bFId = create_bup_mach_folder(errMsg);
+    if (bFId == 0)
+      return -1;
   }
 
   parse_os_path(path, &folders, DELIM_DIR, 1);
