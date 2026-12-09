@@ -258,6 +258,7 @@ static psync_socket *get_connected_socket(){
   psync_sql_res *q;
   uint64_t result, userid, luserid, locationid;
   int saveauth, isbusiness, cryptosetup, digest, lid, isFirstLogin, intRes;
+  int tried_digest, used_tls, tried_other_region=0;
 
   digest=1;
   psync_free(psync_my_2fa_token);
@@ -319,7 +320,9 @@ static psync_socket *get_connected_socket(){
 
     psync_set_status(PSTATUS_TYPE_AUTH, PSTATUS_AUTH_PROVIDED);
     saveauth=psync_setting_get_bool(_PS(saveauth));
-    sock=psync_api_connect(apiserver, psync_setting_get_bool(_PS(usessl)));
+    used_tls=psync_setting_get_bool(_PS(usessl));
+    tried_digest=0;
+    sock=psync_api_connect(apiserver, used_tls);
 
     if (unlikely_log(!sock)){
       psync_set_status(PSTATUS_TYPE_ONLINE, PSTATUS_ONLINE_OFFLINE);
@@ -346,7 +349,8 @@ static psync_socket *get_connected_socket(){
       res=send_command(sock, method, params);
     }
     else if (user && pass && pass[0]){
-      if (digest){
+      if (digest || !used_tls){
+        tried_digest=1;
         res=get_userinfo_user_pass(sock, user, pass, osversion, appversion, deviceid, devicestring);
       }
       else{
@@ -446,6 +450,22 @@ static psync_socket *get_connected_socket(){
     psync_socket_close(sock);
     psync_free(res);
 
+    if (result==2000 && tried_digest && used_tls){
+      debug(D_NOTICE, "Digest login rejected; retrying password login over TLS");
+      digest=0;
+      continue;
+    }
+    if (result==2000 && user && pass && !tried_digest && used_tls && !tried_other_region && !psync_my_2fa_code_type){
+      tried_other_region=1;
+      if (!strcmp(apiserver, "bineapi.pcloud.com")){
+        psync_set_apiserver("binapi.pcloud.com", 1);
+        continue;
+      }
+      if (!strcmp(apiserver, "binapi.pcloud.com")){
+        psync_set_apiserver("bineapi.pcloud.com", 2);
+        continue;
+      }
+    }
     if (result==2000 || result==2012 || result==2064 || result==2074 || result==2092){
       psync_my_2fa_code_type=0;
       psync_my_2fa_code[0]=0;
@@ -478,7 +498,7 @@ static psync_socket *get_connected_socket(){
         psync_set_status(PSTATUS_TYPE_AUTH, PSTATUS_AUTH_EXPIRED);
         psync_wait_status(PSTATUS_TYPE_AUTH, PSTATUS_AUTH_PROVIDED);
       }
-      else if (result==2237) {
+      else if (result==2237 && used_tls && digest) {
         digest=0;
         continue;
       }
